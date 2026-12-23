@@ -1,0 +1,16 @@
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.6 Inter,"Segoe UI",Roboto,system-ui,sans-serif;color:#1c2536;background:#f7f9fe}
+a{color:#1558d6}.w{max-width:1040px;margin:auto;padding:0 20px}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:20px;padding-bottom:20px}
+header img{height:34px;display:block}nav a{font-weight:600;text-decoration:none}
+h1,h2,h3{line-height:1.2;color:#111a2b;text-wrap:balance}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding-top:32px;padding-bottom:64px}
+.hero h1{font-size:clamp(32px,5vw,48px);margin:0 0 16px;letter-spacing:-.02em}.hero p{font-size:19px;margin:0;max-width:34em}
+.telas{display:flex;gap:16px}.telas img{width:calc(50% - 8px);height:auto;border-radius:22px;border:1px solid #dbe3f3}
+.telas img+img{margin-top:32px;margin-bottom:-32px}
+.faixa{background:#fff;border-block:1px solid #e2e8f5;padding:56px 0}.faixa h2,.dados h2{font-size:28px;margin:0 0 24px}
+dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:28px 48px}dt{font-weight:700;color:#111a2b}dd{margin:4px 0 0}
+.dados{padding-top:56px;padding-bottom:56px}.dados p{max-width:42em}
+footer{border-top:1px solid #e2e8f5;padding:28px 0 40px;font-size:15px}footer p a{margin:0}footer .w>a{margin-right:20px}
+main.doc{max-width:720px;padding-top:16px;padding-bottom:56px}.doc h1{font-size:34px;margin:0 0 8px}.doc h2{font-size:22px;margin:36px 0 8px}.doc li{margin-bottom:8px}
+@media(max-width:760px){.hero,dl{grid-template-columns:1fr}.hero{gap:32px;padding-top:12px}}
