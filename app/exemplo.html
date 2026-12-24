@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+<meta name="robots" content="noindex" />
+<script>// Página de exemplo (exemplo.html): o mesmo app com um aluno inventado e a agenda cheia, para ver as telas com muita coisa.
+// Os dados ficam só na memória da página: não leem nem mudam o que a pessoa tem no Studi, e recarregar recomeça do zero.
+(() => {
+  const today = new Date();
+  const day = offset => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset, 12);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  };
+  const subjects = [
+    ['Matemática', '#3978F6', 'π'], ['Língua Portuguesa', '#D94F67', '✍️'], ['Física', '#7557D6', '⚛️'], ['Química', '#2D9B72', '🧪'], ['Biologia', '#6F8F28', '🧬'],
+    ['História', '#E58A27', '🏛️'], ['Geografia', '#1497A5', '🌍'], ['Inglês', '#C249A3', '🗣️'], ['Educação Física', '#5F718C', '⚽'], ['Filosofia', '#D05C35', '💭'],
+    ['Sociologia', '#3B65B8', '👥'], ['Programação Web', '#4E5665', '💻'], ['Banco de Dados', '#2D9B72', '🗄️'], ['Desenvolvimento de Sistemas', '#7557D6', '⚙️'], ['Redes de Computadores', '#1497A5', '🌐'], ['Empreendedorismo', '#E58A27', '📈'],
+  ];
+  const names = subjects.map(([name]) => name);
+  const teachers = ['Ana Souza', 'Carlos Lima', 'Marina Alves', 'Paulo Reis', 'Júlia Prado', 'Rafael Costa', 'Beatriz Nunes'];
+  const rooms = ['Sala 12', 'Laboratório 2', 'Sala 7', 'Auditório', 'Laboratório de Informática', 'Quadra', 'Bloco B, sala 204'];
+
+  // Período integral: seis aulas de manhã e quatro à tarde, de segunda a sexta, e quatro no sábado.
+  const times = [['07:10', '08:00'], ['08:00', '08:50'], ['08:50', '09:40'], ['10:00', '10:50'], ['10:50', '11:40'], ['11:40', '12:30'], ['13:30', '14:20'], ['14:20', '15:10'], ['15:30', '16:20'], ['16:20', '17:10']];
+  const lessons = [];
+  for (let weekday = 1; weekday <= 6; weekday++) times.slice(0, weekday === 6 ? 4 : 10).forEach(([time, endTime], slot) => {
+    // De duas em duas, como as aulas geminadas.
+    const pick = (weekday * 5 + Math.floor(slot / 2) * 3) % names.length;
+    lessons.push({ id: `exemplo-aula-${weekday}-${slot}`, subject: names[pick], day: weekday, time, endTime, teacher: teachers[pick % teachers.length], room: rooms[pick % rooms.length], group: 'Minha grade', course: 'Desenvolvimento de Sistemas', kind: 'class' });
+  });
+
+  const kinds = [
+    ['Prova', 'Prova', 'Capítulos 4 a 7, com consulta a uma folha de resumo.'], ['Tarefa', 'Lista de exercícios', 'Fazer os exercícios 1 a 20 e mostrar os cálculos.'], ['Trabalho', 'Trabalho em grupo', 'Dividir as partes, montar os slides e ensaiar a apresentação para a turma.'],
+    ['Tarefa', 'Leitura do capítulo', ''], ['Outros', 'Levar material para a aula', 'Régua, calculadora e caderno.'], ['Trabalho', 'Relatório do experimento no laboratório com gráficos e conclusão', 'Seguir o modelo da professora.'], ['Prova', 'Recuperação', ''], ['Tarefa', 'Resumo para a prova', 'Uma página, feito à mão.'],
+  ];
+  const hours = ['07:30', '', '10:00', '13:30', '15:45', '', '18:00', '23:59'];
+  // Quantas atividades em cada dia, contando a partir de hoje.
+  const load = { '-9': 2, '-6': 3, '-4': 2, '-3': 1, '-2': 3, '-1': 2, 0: 9, 1: 6, 2: 4, 3: 2, 4: 7, 5: 5, 6: 4, 7: 5, 8: 3, 9: 1, 10: 4, 11: 3, 13: 5, 14: 2, 16: 3, 18: 4, 21: 5, 25: 3, 28: 4, 32: 2, 37: 3, 45: 2 };
+  const tasks = [];
+  Object.entries(load).sort((a, b) => a[0] - b[0]).forEach(([offset, count]) => {
+    for (let index = 0; index < count; index++) {
+      const number = tasks.length;
+      const subject = names[(number * 7) % names.length];
+      const [category, title, description] = kinds[number % kinds.length];
+      const past = Number(offset) < 0;
+      tasks.push({ id: `exemplo-atividade-${number}`, title: category === 'Outros' ? title : `${title} de ${subject}`, description, subject, category, date: day(Number(offset)), time: hours[number % hours.length], minutes: '', done: past ? number % 5 !== 0 : number % 6 === 5, priority: ['Alta', 'Média', 'Baixa'][number % 3] });
+    }
+  });
+
+  const stage = (name, start, end, color, items) => ({ id: `exemplo-etapa-${name}`, name, color, startDate: day(start), endDate: day(end), defaultStatus: 'Não iniciado', items: items.map(([title, due, done, description = ''], index) => ({ id: `exemplo-tcc-${name}-${index}`, title, description, dueDate: day(due), reminder: false, status: done ? 'Concluído' : 'Pendente', done: !!done })) });
+  const tcc = {
+    id: 'exemplo-tcc', title: 'Aplicativo de organização para estudantes: do planejamento à entrega de atividades', titleUndecided: false, course: 'Desenvolvimento de Sistemas', advisor: 'Marina Alves', coAdvisor: 'Paulo Reis', finalDate: day(75), finalReminder: false, finalDone: false, checklistSetupComplete: true, checklistTemplate: 'custom', notes: 'Conversar com a orientadora sobre o número de entrevistas.\nSeparar as telas que vão para o capítulo 4.',
+    stages: [
+      stage('Escolha do tema', -60, -40, undefined, [['Listar três temas possíveis', -58, true], ['Conversar com a orientadora', -52, true], ['Definir o problema de pesquisa', -45, true], ['Entregar a ficha do tema', -40, true]]),
+      stage('Projeto de pesquisa', -39, -10, undefined, [['Escrever a justificativa', -35, true], ['Definir os objetivos', -30, true], ['Montar o cronograma', -24, true], ['Escolher a metodologia', -16, true], ['Entregar o projeto', -10, true]]),
+      stage('Revisão da literatura', -9, 14, undefined, [['Selecionar dez artigos', -6, true], ['Fichar os artigos selecionados', -1, false], ['Escrever o referencial teórico', 0, false, 'Pelo menos oito páginas.'], ['Comparar aplicativos parecidos', 4, false], ['Revisar as citações', 9, false], ['Enviar o capítulo 2 para a orientadora', 14, false]]),
+      stage('Desenvolvimento', 15, 45, undefined, [['Montar o roteiro das entrevistas', 16, false], ['Entrevistar doze estudantes', 22, false], ['Desenhar as telas', 27, false], ['Programar o protótipo', 38, false], ['Testar com cinco usuários', 42, false], ['Escrever os resultados', 45, false]]),
+      stage('Revisão final', 46, 62, undefined, [['Revisar ortografia', 50, false], ['Conferir as normas da ABNT', 55, false], ['Montar o sumário', 58, false], ['Ler o texto inteiro em voz alta', 62, false]]),
+      stage('Apresentação', 63, 75, undefined, [['Fazer os slides', 66, false], ['Ensaiar com o grupo', 70, false], ['Preparar as respostas para a banca', 73, false]]),
+    ],
+    references: Array.from({ length: 12 }, (_, index) => ({ id: `exemplo-artigo-${index}`, doi: '', issn: '', accessUrl: '', title: `Artigo de exemplo ${index + 1}: ${['organização dos estudos', 'uso do celular em sala', 'gestão do tempo', 'aplicativos educacionais'][index % 4]}`, authors: 'Autor de exemplo', journal: 'Revista de exemplo', publicationDate: String(2015 + index % 11), abstract: '', keywords: '', objective: 'Texto de exemplo.', methodology: '', results: '', notes: '', status: ['Lido', 'Lendo', 'Para ler'][index % 3], createdAt: today.toISOString() })),
+  };
+
+  const month = offset => day(offset).slice(0, 7);
+  const data = new Map(Object.entries({
+    'estudi.tasks.v1': JSON.stringify(tasks), 'estudi.subjects.v1': JSON.stringify(names), 'estudi.subjectStyles.v1': JSON.stringify(Object.fromEntries(subjects.map(([name, color, icon]) => [name, { color, icon }]))),
+    'estudi.lessons.v1': JSON.stringify(lessons), 'estudi.lessonCourses.v1': JSON.stringify(['Desenvolvimento de Sistemas']), 'estudi.tcc.v1': JSON.stringify(tcc),
+    'estudi.guestProfileName.v1': 'Aluno de Exemplo', 'estudi.guestProfileCompleted.v1': 'true', 'estudi.courseDisplayName.v1': 'Desenvolvimento de Sistemas', 'estudi.courseStartMonth.v1': month(-600), 'estudi.courseEndMonth.v1': month(300), 'estudi.notificationsEnabled.v1': 'false',
+  }));
+  const storage = {
+    getItem: key => data.get(String(key)) ?? null, setItem: (key, value) => { data.set(String(key), String(value)); }, removeItem: key => { data.delete(String(key)); }, clear: () => data.clear(),
+    key: index => [...data.keys()][index] ?? null, get length() { return data.size; },
+  };
+  Object.defineProperty(window, 'localStorage', { configurable: true, get: () => storage });
+  // Sem o armazenamento trocado, os exemplos se misturariam aos dados reais: melhor não abrir.
+  if (window.localStorage !== storage) { document.documentElement.textContent = 'O exemplo não funciona neste navegador.'; throw new Error('localStorage não pôde ser trocado'); }
+  // Entra direto, sem passar pela tela de conta.
+  let tapped = false;
+  const timer = setInterval(() => {
+    const link = [...document.querySelectorAll('button, [role="button"]')].find(element => element.textContent === 'Continuar sem conta');
+    // Antes de o app terminar de abrir, o toque não faz nada: repete até a tela de conta sair.
+    if (link) { tapped = true; link.click(); }
+    else if (tapped) clearInterval(timer);
+  }, 150);
+  setTimeout(() => clearInterval(timer), 20_000);
+})();
+</script>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Studi (exemplo)</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <script>(() => {
+  const isFileInput = node => node instanceof HTMLInputElement && node.type === 'file';
+  addEventListener('click', event => {
+    const input = event.target;
+    if (!isFileInput(input) || innerWidth >= 400) return;
+    const { screenX, screenY, outerWidth, outerHeight } = window;
+    const width = outerWidth + 420 - innerWidth;
+    const restore = () => {
+      removeEventListener('focus', later);
+      input.removeEventListener('change', restore);
+      input.removeEventListener('cancel', restore);
+      resizeTo(outerWidth, outerHeight);
+      moveTo(screenX, screenY);
+    };
+    const later = () => setTimeout(restore, 300);
+    input.addEventListener('change', restore);
+    input.addEventListener('cancel', restore);
+    addEventListener('focus', later);
+    moveTo(screenX - (width - outerWidth), screenY);
+    resizeTo(width, outerHeight);
+  }, true);
+})();</script>
+<script>(() => {
+  const appScript = /src="([^"]*\/_expo\/[^"]+)"/;
+  const busy = () => {
+    if (/[?&#](code|token_hash|error)=/.test(location.href)) return true;
+    const free = document.getElementById('studi-pode-atualizar');
+    const blocks = element => !free || !(element.contains(free) || free.contains(element));
+    return [...document.querySelectorAll('[aria-modal="true"],[role="dialog"]')].some(blocks)
+      || [...document.querySelectorAll('input,textarea')].some(field => field.value && blocks(field));
+  };
+  const check = async () => {
+    try {
+      const response = await fetch('/app/index.html', { cache: 'no-store' });
+      const latest = response.ok && appScript.exec(await response.text())?.[1];
+      const current = document.querySelector('script[src*="/_expo/"]')?.getAttribute('src');
+      if (!latest || !current || latest === current || busy() || sessionStorage.getItem('studi.versao') === latest) return;
+      sessionStorage.setItem('studi.versao', latest);
+      location.reload();
+    } catch { /* Sem internet, continua na versão aberta. */ }
+  };
+  addEventListener('load', check);
+  addEventListener('focus', check);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();</script>
+</head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/app/_expo/static/js/web/AppEntry-3841f6f076989696354dbd1da5ec50bd.js" defer></script>
+</body>
+</html>
