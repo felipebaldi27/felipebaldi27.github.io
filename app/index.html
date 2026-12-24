@@ -47,9 +47,13 @@
 })();</script>
 <script>(() => {
   const appScript = /src="([^"]*\/_expo\/[^"]+)"/;
-  const busy = () => /[?&#](code|token_hash|error)=/.test(location.href)
-    || document.querySelector('[aria-modal="true"],[role="dialog"]')
-    || [...document.querySelectorAll('input,textarea')].some(field => field.value);
+  const busy = () => {
+    if (/[?&#](code|token_hash|error)=/.test(location.href)) return true;
+    const free = document.getElementById('studi-pode-atualizar');
+    const blocks = element => !free || !(element.contains(free) || free.contains(element));
+    return [...document.querySelectorAll('[aria-modal="true"],[role="dialog"]')].some(blocks)
+      || [...document.querySelectorAll('input,textarea')].some(field => field.value && blocks(field));
+  };
   const check = async () => {
     try {
       const response = await fetch('/app/index.html', { cache: 'no-store' });
@@ -71,6 +75,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/app/_expo/static/js/web/AppEntry-c939c2d87d1d6d2db7d1b24c0f6ed973.js" defer></script>
+  <script src="/app/_expo/static/js/web/AppEntry-68c2e16849b3715f716116b6b0d76fe1.js" defer></script>
 </body>
 </html>
