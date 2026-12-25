@@ -139,7 +139,7 @@
   };
   const check = async () => {
     try {
-      const response = await fetch('/app/index.html', { cache: 'no-store' });
+      const response = await fetch('/index.html', { cache: 'no-store' });
       const latest = response.ok && appScript.exec(await response.text())?.[1];
       const current = document.querySelector('script[src*="/_expo/"]')?.getAttribute('src');
       if (!latest || !current || latest === current || busy() || sessionStorage.getItem('studi.versao') === latest) return;
@@ -151,8 +151,8 @@
   addEventListener('focus', check);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 })();</script>
-<link rel="manifest" href="/app/manifest.webmanifest" />
-<link rel="apple-touch-icon" href="/app/icone-180.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/icone-180.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Studi" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -167,6 +167,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/app/_expo/static/js/web/AppEntry-0f0c171ecc999520773b5447463f195d.js" defer></script>
+  <script src="/app/_expo/static/js/web/AppEntry-1a82f57dc0a4eea85c2da14204513565.js" defer></script>
 </body>
 </html>
