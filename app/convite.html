@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, interactive-widget=resizes-content" />
+    <title>Studi</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <script>(() => {
+  const isFileInput = node => node instanceof HTMLInputElement && node.type === 'file';
+  addEventListener('click', event => {
+    const input = event.target;
+    if (!isFileInput(input) || innerWidth >= 400) return;
+    const { screenX, screenY, outerWidth, outerHeight } = window;
+    const width = outerWidth + 420 - innerWidth;
+    const restore = () => {
+      removeEventListener('focus', later);
+      input.removeEventListener('change', restore);
+      input.removeEventListener('cancel', restore);
+      resizeTo(outerWidth, outerHeight);
+      moveTo(screenX, screenY);
+    };
+    const later = () => setTimeout(restore, 300);
+    input.addEventListener('change', restore);
+    input.addEventListener('cancel', restore);
+    addEventListener('focus', later);
+    moveTo(screenX - (width - outerWidth), screenY);
+    resizeTo(width, outerHeight);
+  }, true);
+})();</script>
+<script>(() => {
+  const appScript = /src="([^"]*\/_expo\/[^"]+)"/;
+  const busy = () => {
+    if (/[?&#](code|token_hash|error)=/.test(location.href)) return true;
+    const free = document.getElementById('studi-pode-atualizar');
+    const blocks = element => !free || !(element.contains(free) || free.contains(element));
+    return [...document.querySelectorAll('[aria-modal="true"],[role="dialog"]')].some(blocks)
+      || [...document.querySelectorAll('input,textarea')].some(field => field.value && blocks(field));
+  };
+  const check = async () => {
+    try {
+      const response = await fetch('/app/index.html', { cache: 'no-store' });
+      const latest = response.ok && appScript.exec(await response.text())?.[1];
+      const current = document.querySelector('script[src*="/_expo/"]')?.getAttribute('src');
+      if (!latest || !current || latest === current || busy() || sessionStorage.getItem('studi.versao') === latest) return;
+      sessionStorage.setItem('studi.versao', latest);
+      location.reload();
+    } catch { /* Sem internet, continua na versão aberta. */ }
+  };
+  addEventListener('load', check);
+  addEventListener('focus', check);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();</script>
+<link rel="manifest" href="/app/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/app/icone-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Studi" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<script>if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  const viewport = document.querySelector('meta[name=viewport]');
+  viewport.content += ', maximum-scale=1, viewport-fit=cover';
+}</script>
+</head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  <script src="/app/_expo/static/js/web/AppEntry-24c0d77d9eb4310ac4565b1bdffa525d.js" defer></script>
+</body>
+</html>
