@@ -106,7 +106,10 @@
         flex: 1;
       }
     </style>
-  <script>(() => {
+  <meta name="color-scheme" content="only light" />
+<style>html.samsung:not([data-tema="escuro"]) [aria-label="Logo Studi"] { filter: drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 1px #fff); }</style>
+<script>if (/SamsungBrowser/.test(navigator.userAgent)) document.documentElement.classList.add('samsung');</script>
+<script>(() => {
   const isFileInput = node => node instanceof HTMLInputElement && node.type === 'file';
   addEventListener('click', event => {
     const input = event.target;
@@ -167,6 +170,6 @@
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/app/_expo/static/js/web/AppEntry-f30a4d46b31477b054c9b37dfc615159.js" defer></script>
+  <script src="/app/_expo/static/js/web/AppEntry-107afca21faab0fa55db2db3df949285.js" defer></script>
 </body>
 </html>
